@@ -1,0 +1,1037 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#c8ff35">
+    <meta name="description" content="Play Imposter Who? with your friends. One word, one mystery.">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Imposter Who?">
+
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+
+    <title>Imposter Who?</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .intro-screen {
+            min-height: 100vh;
+            min-height: 100svh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .intro-hidden {
+            display: none !important;
+        }
+
+        /* SPLASH SCREEN */
+
+        #splashScreen {
+            position: relative;
+            background: #c8ff35;
+            overflow: hidden;
+            isolation: isolate;
+            animation: splashAppear .5s ease;
+        }
+
+        .splash-logo-wrap {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: logoMotion 2.2s ease-in-out both;
+            transform-origin: center;
+        }
+
+        .splash-icon {
+            width: clamp(150px, 35vw, 245px);
+            height: auto;
+            overflow: visible;
+            filter: drop-shadow(0 12px 8px rgba(30,20,40,.15));
+            animation: glassFloat 1.4s ease-in-out infinite alternate;
+        }
+
+        .splash-title {
+            margin-top: 12px;
+            font-family: Impact, "Arial Narrow", sans-serif;
+            font-size: clamp(43px, 10vw, 78px);
+            font-weight: 900;
+            line-height: .95;
+            text-align: center;
+            color: #080808;
+            letter-spacing: -2px;
+        }
+
+        .splash-credit {
+            position: absolute;
+            bottom: max(28px, env(safe-area-inset-bottom));
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: clamp(14px, 3vw, 18px);
+            font-weight: 700;
+            letter-spacing: 1px;
+            animation: creditAppear 1s ease .5s both;
+        }
+
+        .splash-credit span {
+            color: #24201f;
+        }
+
+        .splash-credit strong {
+            font-weight: 900;
+            background: linear-gradient(
+                45deg,
+                #f58529,
+                #dd2a7b,
+                #8134af,
+                #515bd4
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .splash-sparkle {
+            position: absolute;
+            z-index: 1;
+            color: #8056c9;
+            font-size: clamp(22px, 5vw, 38px);
+            animation: sparkleMove 2s ease-in-out infinite alternate;
+        }
+
+        .sparkle-one {
+            top: 23%;
+            left: 16%;
+        }
+
+        .sparkle-two {
+            top: 30%;
+            right: 15%;
+            animation-delay: .4s;
+        }
+
+        .sparkle-three {
+            bottom: 25%;
+            left: 23%;
+            animation-delay: .7s;
+        }
+
+        .sparkle-four {
+            bottom: 22%;
+            right: 22%;
+            animation-delay: .2s;
+        }
+
+        @keyframes splashAppear {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes logoMotion {
+            0% {
+                opacity: 0;
+                transform: scale(.65) rotate(-5deg);
+            }
+            35% {
+                opacity: 1;
+                transform: scale(1.08) rotate(3deg);
+            }
+            55% {
+                transform: scale(1) rotate(-2deg);
+            }
+            75% {
+                transform: scale(1.04) rotate(1deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes glassFloat {
+            from {
+                transform: rotate(-3deg) translateY(0);
+            }
+            to {
+                transform: rotate(3deg) translateY(-5px);
+            }
+        }
+
+        @keyframes creditAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes sparkleMove {
+            from {
+                opacity: .4;
+                transform: scale(.7) rotate(0deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1.2) rotate(25deg);
+            }
+        }
+
+        /* WELCOME SCREEN */
+
+        #welcomeScreen {
+            background: #f6f5fa;
+            justify-content: flex-start;
+            padding: 65px 22px 45px;
+            gap: 0;
+            animation: welcomeAppear .6s ease;
+            overflow: hidden;
+        }
+
+        @keyframes welcomeAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-logo {
+            font-family: Impact, "Arial Narrow", sans-serif;
+            font-size: clamp(48px, 10vw, 76px);
+            font-weight: 900;
+            line-height: .98;
+            text-align: center;
+            color: #211d2d;
+            letter-spacing: -2px;
+        }
+
+        .welcome-logo span {
+            color: #8974bd;
+        }
+
+        .welcome-tagline {
+            color: #66616f;
+            font-size: clamp(16px, 3.8vw, 25px);
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .party-badge {
+            margin-top: 35px;
+            background: #e8e3f2;
+            color: #5d507d;
+            border-radius: 30px;
+            padding: 12px 22px;
+            font-size: clamp(13px, 3vw, 19px);
+            font-weight: 800;
+            text-align: center;
+        }
+
+        /* FRIENDS AREA */
+
+        .friends-area {
+            width: 100%;
+            max-width: 570px;
+            height: 310px;
+            margin-top: 35px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        .friends-group {
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .friend {
+            width: 19%;
+            height: 205px;
+            border-radius: 90px 90px 25px 25px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 20px;
+            font-size: clamp(35px, 7vw, 58px);
+            border: 2px solid rgba(50,40,70,.12);
+            box-shadow: 0 8px 15px rgba(40,30,60,.10);
+        }
+
+        .friend:nth-child(1) {
+            background: #d9c9ed;
+            height: 175px;
+            transform: rotate(-5deg);
+        }
+
+        .friend:nth-child(2) {
+            background: #bdb0df;
+            height: 225px;
+            transform: rotate(3deg);
+        }
+
+        .friend:nth-child(3) {
+            background: #f5dcae;
+            height: 205px;
+            transform: rotate(-2deg);
+        }
+
+        .friend:nth-child(4) {
+            background: #d8c8eb;
+            height: 225px;
+            transform: rotate(3deg);
+        }
+
+        .friend:nth-child(5) {
+            background: #c9b99f;
+            height: 185px;
+            transform: rotate(-4deg);
+        }
+
+        /* MYSTERY CARD */
+
+        .review-card {
+            width: 100%;
+            max-width: 590px;
+            background: white;
+            border-radius: 28px;
+            padding: 30px 22px;
+            text-align: center;
+            box-shadow: 0 12px 25px rgba(40,30,60,.12);
+            position: relative;
+            z-index: 2;
+            margin-top: -5px;
+        }
+
+        .review-stars {
+            color: #efb936;
+            font-size: 34px;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+        }
+
+        .review-text {
+            font-size: clamp(19px, 4.2vw, 29px);
+            line-height: 1.5;
+            color: #272330;
+            margin: 0;
+        }
+
+        .review-author {
+            display: inline-block;
+            margin-top: 22px;
+            background: #eeeaf5;
+            color: #5c5078;
+            border-radius: 25px;
+            padding: 10px 18px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        /* PLAYER COUNT */
+
+        .welcome-stats {
+            margin-top: 42px;
+            border: 2px solid #d9d4e1;
+            border-radius: 40px;
+            padding: 12px 23px;
+            color: #302b3a;
+            font-size: clamp(16px, 3.8vw, 23px);
+            text-align: center;
+        }
+
+        .welcome-stats span {
+            color: #8974bd;
+            margin-right: 8px;
+        }
+
+        /* DOTS */
+
+        .review-dots {
+            display: flex;
+            justify-content: center;
+            gap: 13px;
+            margin-top: 35px;
+        }
+
+        .review-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #d4d0dd;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .review-dot.active {
+            background: #8974bd;
+            transform: scale(1.12);
+        }
+
+        /* LET'S GO BUTTON */
+
+        .lets-go-btn {
+            width: 100%;
+            max-width: 590px;
+            min-height: 85px;
+            margin-top: 50px;
+            border: 2px solid #a5df19;
+            border-radius: 23px;
+            background: #c8ff35;
+            color: #171717;
+            font-size: clamp(21px, 4vw, 28px);
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 18px rgba(90,70,130,.18);
+            transition: .2s ease;
+        }
+
+        .lets-go-btn:hover {
+            transform: translateY(-3px);
+            background: #baff20;
+        }
+
+        .lets-go-btn:active {
+            transform: scale(.97);
+        }
+
+        /* SETUP SCREEN */
+
+        #setupScreen {
+            display: none;
+        }
+
+        #setupScreen.intro-active {
+            display: block;
+            animation: welcomeAppear .5s ease;
+        }
+
+        /* ABOUT DEVELOPER */
+
+        .about-developer {
+            width: 100%;
+            max-width: 590px;
+            margin: 35px auto 25px;
+            padding: 30px 22px;
+            background: #ffffff;
+            border: 1px solid #e7e1f0;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(40,30,60,.08);
+        }
+
+        .about-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #eeeaf5;
+            color: #6b5795;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .about-developer h2 {
+            margin: 18px 0 8px;
+            color: #211d2d;
+            font-size: 25px;
+        }
+
+        .developer-name {
+            font-size: clamp(19px, 4vw, 25px);
+            font-weight: 900;
+            color: #211d2d;
+            margin: 15px 0 8px;
+        }
+
+        .developer-username {
+            color: #8974bd;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .developer-contact {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .developer-contact a {
+            display: block;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f6f5fa;
+            color: #393044;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s ease;
+            overflow-wrap: anywhere;
+        }
+
+        .developer-contact a:hover {
+            background: #e8e3f2;
+            transform: translateY(-2px);
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 480px) {
+
+            #splashScreen {
+                padding: 20px;
+            }
+
+            .sparkle-one {
+                left: 8%;
+            }
+
+            .sparkle-two {
+                right: 8%;
+            }
+
+            #welcomeScreen {
+                padding: 55px 20px 40px;
+            }
+
+            .friends-area {
+                height: 245px;
+                margin-top: 25px;
+            }
+
+            .friend {
+                height: 155px;
+                padding-top: 15px;
+            }
+
+            .friend:nth-child(1) {
+                height: 135px;
+            }
+
+            .friend:nth-child(2) {
+                height: 180px;
+            }
+
+            .friend:nth-child(3) {
+                height: 165px;
+            }
+
+            .friend:nth-child(4) {
+                height: 180px;
+            }
+
+            .friend:nth-child(5) {
+                height: 145px;
+            }
+
+            .review-card {
+                padding: 28px 18px;
+            }
+
+            .welcome-stats {
+                margin-top: 30px;
+            }
+
+            .review-dots {
+                margin-top: 28px;
+            }
+
+            .lets-go-btn {
+                min-height: 72px;
+                margin-top: 38px;
+            }
+        }
+
+        @media (max-height: 650px) and (max-width: 480px) {
+
+            #welcomeScreen {
+                padding-top: 30px;
+            }
+
+            .party-badge {
+                margin-top: 20px;
+            }
+
+            .friends-area {
+                height: 180px;
+                margin-top: 15px;
+            }
+
+            .friend:nth-child(1) {
+                height: 115px;
+            }
+
+            .friend:nth-child(2) {
+                height: 150px;
+            }
+
+            .friend:nth-child(3) {
+                height: 135px;
+            }
+
+            .friend:nth-child(4) {
+                height: 150px;
+            }
+
+            .friend:nth-child(5) {
+                height: 120px;
+            }
+
+            .review-dots {
+                margin-top: 20px;
+            }
+
+            .lets-go-btn {
+                margin-top: 25px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .splash-logo-wrap,
+            .splash-icon,
+            .splash-credit,
+            .splash-sparkle {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SCREEN 1: ANIMATED SPLASH -->
+
+    <section id="splashScreen" class="intro-screen">
+
+        <span class="splash-sparkle sparkle-one">✦</span>
+        <span class="splash-sparkle sparkle-two">✧</span>
+        <span class="splash-sparkle sparkle-three">✦</span>
+        <span class="splash-sparkle sparkle-four">✧</span>
+
+        <div class="splash-logo-wrap">
+
+            <svg class="splash-icon"
+                 viewBox="0 0 240 240"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <circle cx="105" cy="100" r="78"
+                        fill="#ffffff"
+                        stroke="#17131f"
+                        stroke-width="13"/>
+
+                <circle cx="105" cy="100" r="65"
+                        fill="#bca5ed"/>
+
+                <path d="M52 112 Q55 43 105 39
+                         Q158 43 160 112
+                         L145 150 L65 150 Z"
+                      fill="#292333"
+                      stroke="#17131f"
+                      stroke-width="5"/>
+
+                <path d="M75 100 Q105 73 135 100
+                         L130 133 Q105 155 80 133 Z"
+                      fill="#f2d5b5"/>
+
+                <ellipse cx="92" cy="112" rx="7" ry="9"
+                         fill="#17131f"/>
+
+                <ellipse cx="118" cy="112" rx="7" ry="9"
+                         fill="#17131f"/>
+
+                <path d="M83 99 L99 95 M111 95 L127 99"
+                      stroke="#17131f"
+                      stroke-width="5"
+                      stroke-linecap="round"/>
+
+                <path d="M82 128 Q105 119 128 128"
+                      stroke="#8056c9"
+                      stroke-width="6"
+                      stroke-linecap="round"/>
+
+                <path d="M162 158 L218 214"
+                      stroke="#17131f"
+                      stroke-width="19"
+                      stroke-linecap="round"/>
+
+                <path d="M162 158 L218 214"
+                      stroke="#8056c9"
+                      stroke-width="9"
+                      stroke-linecap="round"/>
+
+                <path d="M65 63 Q78 48 94 46"
+                      fill="none"
+                      stroke="#ffffff"
+                      stroke-width="8"
+                      stroke-linecap="round"/>
+
+            </svg>
+
+            <div class="splash-title">
+                IMPOSTER<br>WHO?
+            </div>
+
+        </div>
+
+        <div class="splash-credit">
+            <span>from</span><br>
+            <strong>raghavcodexxx</strong>
+        </div>
+
+    </section>
+
+    <!-- SCREEN 2: WELCOME -->
+
+    <section id="welcomeScreen" class="intro-screen intro-hidden">
+
+        <div class="welcome-logo">
+            IMPOSTER<br>
+            <span>WHO?</span>
+        </div>
+
+        <p class="welcome-tagline">
+            One word. One mystery. Trust nobody. ✨
+        </p>
+
+        <div class="party-badge">
+            ✦ THE ULTIMATE PARTY GAME ✦
+        </div>
+
+        <div class="friends-area">
+            <div class="friends-group">
+                <div class="friend">👩🏻</div>
+                <div class="friend">🧑🏻</div>
+                <div class="friend">👩🏼</div>
+                <div class="friend">🧑🏽</div>
+                <div class="friend">🕵🏻</div>
+            </div>
+        </div>
+
+        <div class="review-card">
+
+            <div class="review-stars">★★★★★</div>
+
+            <p class="review-text" id="reviewText">
+                One device. A group of friends.
+                And one big mystery to solve!
+            </p>
+
+            <div class="review-author" id="reviewAuthor">
+                – YOUR NEXT GAME –
+            </div>
+
+        </div>
+
+        <div class="welcome-stats">
+            <span>👥</span>
+            3–15 Players • One Mystery.
+        </div>
+
+        <div class="review-dots" id="reviewDots">
+            <span class="review-dot active"></span>
+            <span class="review-dot"></span>
+            <span class="review-dot"></span>
+            <span class="review-dot"></span>
+            <span class="review-dot"></span>
+        </div>
+
+        <button class="lets-go-btn" id="letsGoButton">
+            LET'S GO! ➜
+        </button>
+
+    </section>
+
+    <!-- SCREEN 3: EXISTING GAME SETUP -->
+
+    <div class="container" id="setupScreen">
+
+        <header class="header">
+            <div class="logo">IMPOSTER <span>WHO?</span></div>
+            <p>One word. One mystery. Trust nobody.</p>
+        </header>
+
+        <main class="card">
+
+            <div class="setup-heading">
+                <span class="setup-tag">GAME SETUP</span>
+                <h2>Create Your Game</h2>
+                <p class="description">
+                    Gather your friends and find out who is hiding the truth.
+                </p>
+            </div>
+
+            <div class="setup-section">
+
+                <label>Players</label>
+
+                <div class="player-input">
+                    <input
+                        type="text"
+                        id="playerName"
+                        placeholder="Enter player name"
+                        maxlength="20"
+                    >
+                    <button id="addButton" type="button">Add +</button>
+                </div>
+
+                <p class="info">Add 3 to 15 players to begin</p>
+                <div id="playerList"></div>
+                <p id="playerCount">Players: 0/15</p>
+
+            </div>
+
+            <div class="setup-section">
+                <label for="category">Choose Category</label>
+
+                <select id="category">
+                    <option value="All">All Categories</option>
+                    <option value="Food">Food</option>
+                    <option value="Animals">Animals</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Places">Places</option>
+                    <option value="Movies">Movies</option>
+                    <option value="Celebrities">Celebrities</option>
+                    <option value="Vehicles">Vehicles</option>
+                    <option value="Nature">Nature</option>
+                </select>
+            </div>
+
+            <div class="setup-section">
+                <label for="imposterCount">Number of Imposters</label>
+
+                <select id="imposterCount">
+                    <option value="1">1 Imposter</option>
+                    <option value="2">2 Imposters</option>
+                    <option value="3">3 Imposters</option>
+                </select>
+            </div>
+
+            <button class="start-btn" id="startButton" type="button">
+                START GAME →
+            </button>
+
+            <p id="message"></p>
+
+        </main>
+
+        <section class="card how-to-play">
+
+            <span class="setup-tag">GAME GUIDE</span>
+            <h2>HOW TO PLAY?</h2>
+
+            <p class="description">
+                Four simple steps to enjoy the game.
+            </p>
+
+            <div class="rule-item">
+                <span class="rule-number">01</span>
+                <div>
+                    <h3>Gather Players</h3>
+                    <p>Add 3 to 15 friends and choose your game settings.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <span class="rule-number">02</span>
+                <div>
+                    <h3>Reveal Your Word</h3>
+                    <p>Pass the device. Each player privately reveals their word.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <span class="rule-number">03</span>
+                <div>
+                    <h3>Start Discussion</h3>
+                    <p>Give statements and discuss. Imposters must stay hidden.</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <span class="rule-number">04</span>
+                <div>
+                    <h3>Find The Imposter</h3>
+                    <p>Discuss with your friends and guess who the imposters are. Reveal the results to check!</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ABOUT DEVELOPER -->
+
+        <section class="about-developer">
+
+            <span class="about-tag">ABOUT DEVELOPER</span>
+
+            <h2>Meet The Creator</h2>
+
+            <p class="developer-name">
+                RAGHAVENDRA SINGH CHOUHAN
+            </p>
+
+            <p class="developer-username">
+                @raghavcodexxx
+            </p>
+
+            <div class="developer-contact">
+
+                <a href="https://www.instagram.com/whois.raghavvv/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    📸 Instagram · @whois.raghavvv
+                </a>
+
+                <a href="mailto:raghavendracodex@gmail.com">
+                    ✉️ Gmail · raghavendracodex@gmail.com
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Made for friends. Built on suspicion.
+        </footer>
+
+    </div>
+
+    <!-- INTRO JAVASCRIPT -->
+
+    <script>
+
+        const splashScreen = document.getElementById("splashScreen");
+        const welcomeScreen = document.getElementById("welcomeScreen");
+        const setupScreen = document.getElementById("setupScreen");
+        const letsGoButton = document.getElementById("letsGoButton");
+
+        window.addEventListener("load", function() {
+
+            setTimeout(function() {
+                splashScreen.classList.add("intro-hidden");
+                welcomeScreen.classList.remove("intro-hidden");
+            }, 2200);
+
+        });
+
+        const reviews = [
+            {
+                text: "One device. A group of friends. And one big mystery to solve!",
+                author: "– YOUR NEXT GAME –"
+            },
+            {
+                text: "One word for the group. One different word for the imposter!",
+                author: "– THE SECRET –"
+            },
+            {
+                text: "Give your statements carefully. Someone might be hiding something!",
+                author: "– TRUST NOBODY –"
+            },
+            {
+                text: "Gather your friends and see who can fool everyone!",
+                author: "– THE CHALLENGE –"
+            },
+            {
+                text: "Can your group find the imposter before the mystery is revealed?",
+                author: "– THE MYSTERY –"
+            }
+        ];
+
+        let currentReview = 0;
+
+        const reviewText = document.getElementById("reviewText");
+        const reviewAuthor = document.getElementById("reviewAuthor");
+        const dots = document.querySelectorAll(".review-dot");
+
+        function showReview(index) {
+
+            currentReview = index;
+
+            reviewText.innerText = reviews[index].text;
+            reviewAuthor.innerText = reviews[index].author;
+
+            dots.forEach(function(dot, i) {
+                dot.classList.toggle("active", i === index);
+            });
+
+        }
+
+        dots.forEach(function(dot, index) {
+
+            dot.addEventListener("click", function() {
+                showReview(index);
+            });
+
+        });
+
+        setInterval(function() {
+
+            if (!welcomeScreen.classList.contains("intro-hidden")) {
+                let next = (currentReview + 1) % reviews.length;
+                showReview(next);
+            }
+
+        }, 3500);
+
+        letsGoButton.addEventListener("click", function() {
+
+            welcomeScreen.classList.add("intro-hidden");
+            setupScreen.classList.add("intro-active");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        });
+
+    </script>
+  <script src="{{ url_for('static', filename='words.js') }}"></script>
+<script src="{{ url_for('static', filename='game.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+    <!-- PWA SERVICE WORKER REGISTRATION -->
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function() {
+                navigator.serviceWorker.register("/service-worker.js")
+                    .then(function(registration) {
+                        console.log("PWA ready:", registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log("PWA registration failed:", error);
+                    });
+            });
+        }
+    </script>
+
+</body>
+</html>
